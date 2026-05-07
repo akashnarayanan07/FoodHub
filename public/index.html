@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Online Food Order System - Browse restaurants, order food online">
+  <title>FoodHub — Online Food Order System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ─── Reset & Base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary:   #0f0f17;
+      --bg-secondary: #1a1a2e;
+      --bg-card:      #16213e;
+      --bg-glass:     rgba(22, 33, 62, 0.7);
+      --accent:       #e94560;
+      --accent-glow:  rgba(233, 69, 96, 0.3);
+      --accent2:      #f5a623;
+      --green:        #00d68f;
+      --text-primary: #f0f0f5;
+      --text-muted:   #8a8aa0;
+      --border:       rgba(255,255,255,0.06);
+      --radius:       14px;
+      --shadow:       0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background gradient blobs */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -200px; left: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(233,69,96,0.12) 0%, transparent 70%);
+      z-index: 0;
+      pointer-events: none;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -200px; right: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(245,166,35,0.10) 0%, transparent 70%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ─── Typography ───────────────────────────────────────────────── */
+    h1 { font-size: 2rem; font-weight: 800; }
+    h2 { font-size: 1.5rem; font-weight: 700; }
+    h3 { font-size: 1.15rem; font-weight: 600; }
+    p  { line-height: 1.6; }
+
+    /* ─── Layout ───────────────────────────────────────────────────── */
+    .app-wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .screen { display: none; animation: fadeIn 0.4s ease; }
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Header / Navbar ──────────────────────────────────────────── */
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 0;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .navbar .logo {
+      font-size: 1.6rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      cursor: pointer;
+    }
+    .navbar .nav-links {
+      display: flex;
+      gap: 8px;
+    }
+    .nav-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+    .nav-user {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-user .user-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.8rem; color: #fff;
+    }
+
+    /* ─── Cards ────────────────────────────────────────────────────── */
+    .card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+      border-color: rgba(233,69,96,0.2);
+    }
+    .card-clickable { cursor: pointer; }
+
+    /* ─── Buttons ──────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 28px;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #c0392b);
+      color: #fff;
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px var(--accent-glow);
+    }
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .btn-sm {
+      padding: 8px 18px;
+      font-size: 0.82rem;
+      border-radius: 10px;
+    }
+    .btn-success {
+      background: linear-gradient(135deg, var(--green), #00b074);
+      color: #fff;
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* ─── Form Inputs ──────────────────────────────────────────────── */
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 13px 18px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      outline: none;
+    }
+    .form-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .form-input::placeholder { color: #555570; }
+
+    /* ─── Page-specific ────────────────────────────────────────────── */
+    .login-container {
+      max-width: 440px;
+      margin: 60px auto;
+    }
+    .login-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .login-header h1 {
+      font-size: 2.4rem;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .login-header p { color: var(--text-muted); }
+
+    /* Restaurant cards */
+    .restaurant-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .restaurant-card .r-name { font-weight: 700; font-size: 1.15rem; margin-bottom: 4px; }
+    .restaurant-card .r-location { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 10px; }
+    .rating-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(0,214,143,0.12);
+      color: var(--green);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* Menu items */
+    .menu-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .menu-item .item-info .item-name { font-weight: 600; }
+    .menu-item .item-info .item-price {
+      color: var(--accent2);
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    /* Cart */
+    .cart-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-item:last-child { border-bottom: none; }
+    .cart-item .ci-name { font-weight: 600; }
+    .cart-item .ci-price { color: var(--accent2); font-weight: 700; }
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .qty-btn {
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qty-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      margin-top: 10px;
+      border-top: 2px solid var(--border);
+    }
+    .cart-total .total-label { font-size: 1.1rem; font-weight: 600; }
+    .cart-total .total-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Payment selector */
+    .payment-options {
+      display: flex;
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .payment-option {
+      flex: 1;
+      padding: 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--bg-secondary);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 600;
+    }
+    .payment-option:hover { border-color: var(--accent); }
+    .payment-option.selected {
+      border-color: var(--accent);
+      background: rgba(233,69,96,0.1);
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+    .payment-option .pay-icon { font-size: 1.8rem; margin-bottom: 6px; }
+
+    /* Order confirmation */
+    .confirmation-box {
+      text-align: center;
+      padding: 48px 24px;
+    }
+    .confirmation-box .check-circle {
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green), #00b074);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 2.5rem;
+      box-shadow: 0 8px 40px rgba(0,214,143,0.3);
+      animation: popIn 0.5s ease;
+    }
+    @keyframes popIn {
+      0%   { transform: scale(0); }
+      70%  { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+    .confirmation-box h2 { margin-bottom: 8px; }
+    .confirmation-box .order-details {
+      margin-top: 24px;
+      display: inline-block;
+      text-align: left;
+      background: var(--bg-secondary);
+      padding: 20px 32px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .confirmation-box .order-details .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 40px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .confirmation-box .order-details .detail-row:last-child { border-bottom: none; }
+    .detail-label { color: var(--text-muted); }
+    .detail-value { font-weight: 700; }
+
+    /* Order history */
+    .order-history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .status-badge {
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .status-pending {
+      background: rgba(245,166,35,0.12);
+      color: var(--accent2);
+    }
+    .status-delivered {
+      background: rgba(0,214,143,0.12);
+      color: var(--green);
+    }
+
+    /* Section title */
+    .section-title {
+      margin-bottom: 20px;
+    }
+    .section-title h2 { margin-bottom: 4px; }
+    .section-title p { color: var(--text-muted); font-size: 0.9rem; }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+
+    /* Cart badge */
+    .cart-badge {
+      position: relative;
+    }
+    .cart-badge .badge-count {
+      position: absolute;
+      top: -6px; right: -6px;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--bg-card);
+      border: 1px solid var(--green);
+      color: var(--green);
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      z-index: 1000;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+      transition: transform 0.4s ease;
+      pointer-events: none;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .app-wrapper { padding: 12px; }
+      h1 { font-size: 1.6rem; }
+      .restaurant-grid { grid-template-columns: 1fr; }
+      .navbar { flex-direction: column; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+  <!-- ───────── Navbar ───────── -->
+  <nav class="navbar" id="navbar" style="display:none;">
+    <div class="logo" onclick="showScreen('restaurants')">🍔 FoodHub</div>
+    <div class="nav-links">
+      <button class="nav-btn" id="nav-restaurants" onclick="showScreen('restaurants')">🏪 Restaurants</button>
+      <button class="nav-btn cart-badge" id="nav-cart" onclick="showScreen('cart')">
+        🛒 Cart <span class="badge-count" id="cart-count" style="display:none;">0</span>
+      </button>
+      <button class="nav-btn" id="nav-orders" onclick="showScreen('orders')">📦 Orders</button>
+    </div>
+    <div class="nav-user" id="nav-user-info"></div>
+  </nav>
+
+  <!-- ───────── Screen: Login ───────── -->
+  <div class="screen active" id="screen-login">
+    <div class="login-container">
+      <div class="login-header">
+        <h1>🍔 FoodHub</h1>
+        <p>Order delicious food from your favorite restaurants</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:20px;">Login / Register</h3>
+        <div class="form-group">
+          <label for="login-name">Full Name</label>
+          <input type="text" class="form-input" id="login-name" placeholder="Enter your full name" value="Akash Kumar">
+        </div>
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" class="form-input" id="login-email" placeholder="you@example.com" value="akash@example.com">
+        </div>
+        <div class="form-group">
+          <label for="login-phone">Phone Number</label>
+          <input type="tel" class="form-input" id="login-phone" placeholder="Enter your phone number" value="9876543210">
+        </div>
+        <div class="form-group">
+          <label for="login-address">Delivery Address</label>
+          <input type="text" class="form-input" id="login-address" placeholder="Enter your delivery address" value="123 Main Street">
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:8px;" onclick="handleLogin()">
+          Continue →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────── Screen: Restaurants ───────── -->
+  <div class="screen" id="screen-restaurants">
+    <div class="section-title">
+      <h2>🏪 Restaurants Near You</h2>
+      <p>Choose a restaurant to explore their menu</p>
+    </div>
+    <div class="restaurant-grid" id="restaurant-list"></div>
+  </div>
+
+  <!-- ───────── Screen: Menu ───────── -->
+  <div class="screen" id="screen-menu">
+    <div class="menu-header">
+      <div>
+        <button class="btn btn-secondary btn-sm" onclick="showScreen('restaurants')">← Back</button>
+        <h2 style="margin-top:12px;" id="menu-restaurant-name"></h2>
+      </div>
+    </div>
+    <div id="menu-list"></div>
+  </div>
+
+  <!-- ───────── Screen: Cart ───────── -->
+  <div class="screen" id="screen-cart">
+    <div class="section-title">
+      <h2>🛒 Your Cart</h2>
+      <p>Review your items before placing the order</p>
+    </div>
+    <div class="card" id="cart-items-container">
+      <div id="cart-items-list"></div>
+      <div class="cart-total" id="cart-total" style="display:none;">
+        <span class="total-label">Total Amount</span>
+        <span class="total-value" id="cart-total-value">₹0</span>
+      </div>
+    </div>
+    <div id="cart-empty" class="empty-state" style="display:none;">
+      <div class="empty-icon">🛒</div>
+      <p>Your cart is empty.<br>Browse restaurants and add some delicious items!</p>
+      <button class="btn btn-primary" style="margin-top:16px;" onclick="showScreen('restaurants')">Browse Restaurants</button>
+    </div>
+
+    <!-- Payment section -->
+    <div id="payment-section" style="display:none;">
+      <div class="card">
+        <h3>💳 Payment Method</h3>
+        <div class="payment-options">
+          <div class="payment-option selected" data-method="Cash" onclick="selectPayment(this)">
+            <div class="pay-icon">💵</div>
+            Cash on Delivery
+          </div>
+          <div class="payment-option" data-method="UPI" onclick="selectPayment(this)">
+            <div class="pay-icon">📱</div>
+            UPI Payment
+          </div>
+        </div>
+        <button class="btn btn-success" style="width:100%;" onclick="placeOrder()">
+          ✅ Place Order
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────── Screen: Order Confirmation ───────── -->
+  <div class="screen" id="screen-confirmation">
+    <div class="card">
+      <div class="confirmation-box">
+        <div class="check-circle">✓</div>
+        <h2>Order Placed Successfully!</h2>
+        <p style="color:var(--text-muted);">Your order is being prepared.</p>
+        <div class="order-details" id="confirmation-details"></div>
+        <div style="margin-top:28px;display:flex;gap:12px;justify-content:center;">
+          <button class="btn btn-primary" onclick="showScreen('restaurants')">Order More</button>
+          <button class="btn btn-secondary" onclick="showScreen('orders')">View Orders</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────── Screen: Order History ───────── -->
+  <div class="screen" id="screen-orders">
+    <div class="section-title">
+      <h2>📦 Your Orders</h2>
+      <p>Track your order status below</p>
+    </div>
+    <div id="orders-list"></div>
+    <div id="orders-empty" class="empty-state" style="display:none;">
+      <div class="empty-icon">📦</div>
+      <p>No orders yet.<br>Start by ordering from your favorite restaurant!</p>
+      <button class="btn btn-primary" style="margin-top:16px;" onclick="showScreen('restaurants')">Browse Restaurants</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── State ──────────────────────────────────────────────────────────────────
+let currentUser = null;
+let cart = [];          // [{ item_id, item_name, price, quantity, restaurant_name }]
+let selectedPayment = 'Cash';
+
+// ─── Navigation ─────────────────────────────────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const screen = document.getElementById('screen-' + name);
+  if (screen) screen.classList.add('active');
+
+  // Update nav active state
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const navBtn = document.getElementById('nav-' + name);
+  if (navBtn) navBtn.classList.add('active');
+
+  // Load data for screen
+  if (name === 'restaurants') loadRestaurants();
+  if (name === 'cart') renderCart();
+  if (name === 'orders') loadOrders();
+}
+
+// ─── Toast ──────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ─── Login ──────────────────────────────────────────────────────────────────
+async function handleLogin() {
+  const name = document.getElementById('login-name').value.trim();
+  const email = document.getElementById('login-email').value.trim();
+  const phone = document.getElementById('login-phone').value.trim();
+  const address = document.getElementById('login-address').value.trim();
+
+  if (!name || !email) {
+    showToast('⚠️ Name and email are required');
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, phone, address })
+    });
+    const data = await res.json();
+    if (data.success) {
+      currentUser = data.user;
+      document.getElementById('navbar').style.display = 'flex';
+      document.getElementById('nav-user-info').innerHTML = `
+        <div class="user-avatar">${name.charAt(0).toUpperCase()}</div>
+        <span>${name}</span>
+      `;
+      showScreen('restaurants');
+      showToast('👋 Welcome, ' + name + '!');
+    } else {
+      showToast('❌ ' + (data.error || 'Login failed'));
+    }
+  } catch (err) {
+    showToast('❌ Server error. Is the server running?');
+  }
+}
+
+// ─── Restaurants ────────────────────────────────────────────────────────────
+async function loadRestaurants() {
+  try {
+    const res = await fetch('/api/restaurants');
+    const restaurants = await res.json();
+    const container = document.getElementById('restaurant-list');
+    container.innerHTML = restaurants.map(r => `
+      <div class="card card-clickable restaurant-card" onclick="openMenu(${r.restaurant_id}, '${r.name.replace(/'/g, "\\'")}')">
+        <div class="r-name">${r.name}</div>
+        <div class="r-location">📍 ${r.location}</div>
+        <span class="rating-badge">⭐ ${r.rating}</span>
+      </div>
+    `).join('');
+  } catch (err) {
+    showToast('❌ Failed to load restaurants');
+  }
+}
+
+// ─── Menu ───────────────────────────────────────────────────────────────────
+async function openMenu(restaurantId, restaurantName) {
+  document.getElementById('menu-restaurant-name').textContent = restaurantName;
+  showScreen('menu');
+  try {
+    const res = await fetch('/api/menu/' + restaurantId);
+    const items = await res.json();
+    const container = document.getElementById('menu-list');
+    container.innerHTML = items.map(item => `
+      <div class="card">
+        <div class="menu-item">
+          <div class="item-info">
+            <div class="item-name">${item.item_name}</div>
+            <div class="item-price">₹${item.price}</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="addToCart(${item.item_id}, '${item.item_name.replace(/'/g, "\\'")}', ${item.price}, '${restaurantName.replace(/'/g, "\\'")}')">
+            + Add
+          </button>
+        </div>
+      </div>
+    `).join('');
+  } catch (err) {
+    showToast('❌ Failed to load menu');
+  }
+}
+
+// ─── Cart ───────────────────────────────────────────────────────────────────
+function addToCart(item_id, item_name, price, restaurant_name) {
+  const existing = cart.find(c => c.item_id === item_id);
+  if (existing) {
+    existing.quantity++;
+  } else {
+    cart.push({ item_id, item_name, price, quantity: 1, restaurant_name });
+  }
+  updateCartBadge();
+  showToast(`✅ ${item_name} added to cart`);
+}
+
+function updateCartBadge() {
+  const total = cart.reduce((s, c) => s + c.quantity, 0);
+  const badge = document.getElementById('cart-count');
+  if (total > 0) {
+    badge.style.display = 'flex';
+    badge.textContent = total;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function updateQuantity(item_id, delta) {
+  const item = cart.find(c => c.item_id === item_id);
+  if (item) {
+    item.quantity += delta;
+    if (item.quantity <= 0) {
+      cart = cart.filter(c => c.item_id !== item_id);
+    }
+  }
+  updateCartBadge();
+  renderCart();
+}
+
+function renderCart() {
+  const listEl = document.getElementById('cart-items-list');
+  const totalEl = document.getElementById('cart-total');
+  const emptyEl = document.getElementById('cart-empty');
+  const containerEl = document.getElementById('cart-items-container');
+  const paymentEl = document.getElementById('payment-section');
+
+  if (cart.length === 0) {
+    containerEl.style.display = 'none';
+    paymentEl.style.display = 'none';
+    emptyEl.style.display = 'block';
+    return;
+  }
+  containerEl.style.display = 'block';
+  paymentEl.style.display = 'block';
+  emptyEl.style.display = 'none';
+
+  listEl.innerHTML = cart.map(c => `
+    <div class="cart-item">
+      <div>
+        <div class="ci-name">${c.item_name}</div>
+        <div style="color:var(--text-muted);font-size:0.82rem;">${c.restaurant_name}</div>
+      </div>
+      <div class="qty-controls">
+        <button class="qty-btn" onclick="updateQuantity(${c.item_id}, -1)">−</button>
+        <span style="font-weight:600;min-width:20px;text-align:center;">${c.quantity}</span>
+        <button class="qty-btn" onclick="updateQuantity(${c.item_id}, 1)">+</button>
+      </div>
+      <div class="ci-price">₹${c.price * c.quantity}</div>
+    </div>
+  `).join('');
+
+  const totalAmount = cart.reduce((s, c) => s + c.price * c.quantity, 0);
+  document.getElementById('cart-total-value').textContent = '₹' + totalAmount;
+  totalEl.style.display = 'flex';
+}
+
+// ─── Payment ────────────────────────────────────────────────────────────────
+function selectPayment(el) {
+  document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPayment = el.dataset.method;
+}
+
+// ─── Place Order ────────────────────────────────────────────────────────────
+async function placeOrder() {
+  if (!currentUser || cart.length === 0) return;
+
+  const items = cart.map(c => ({
+    item_id: c.item_id,
+    quantity: c.quantity,
+    price: c.price
+  }));
+
+  try {
+    const res = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: currentUser.user_id,
+        items,
+        payment_method: selectedPayment
+      })
+    });
+    const data = await res.json();
+    if (data.success) {
+      // Show confirmation
+      document.getElementById('confirmation-details').innerHTML = `
+        <div class="detail-row"><span class="detail-label">Order ID</span><span class="detail-value">#${data.order_id}</span></div>
+        <div class="detail-row"><span class="detail-label">Total Amount</span><span class="detail-value">₹${data.total_amount}</span></div>
+        <div class="detail-row"><span class="detail-label">Payment</span><span class="detail-value">${selectedPayment}</span></div>
+        <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value"><span class="status-badge status-pending">Pending</span></span></div>
+      `;
+      cart = [];
+      updateCartBadge();
+      showScreen('confirmation');
+    } else {
+      showToast('❌ ' + (data.error || 'Order failed'));
+    }
+  } catch (err) {
+    showToast('❌ Server error');
+  }
+}
+
+// ─── Orders ─────────────────────────────────────────────────────────────────
+async function loadOrders() {
+  if (!currentUser) return;
+  try {
+    const res = await fetch('/api/orders/' + currentUser.user_id);
+    const orders = await res.json();
+    const container = document.getElementById('orders-list');
+    const emptyEl = document.getElementById('orders-empty');
+
+    if (orders.length === 0) {
+      container.innerHTML = '';
+      emptyEl.style.display = 'block';
+      return;
+    }
+    emptyEl.style.display = 'none';
+
+    container.innerHTML = orders.map(o => {
+      const statusClass = o.status === 'Delivered' ? 'status-delivered' : 'status-pending';
+      const date = new Date(o.order_date).toLocaleDateString('en-IN', {
+        day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+      return `
+        <div class="card">
+          <div class="order-history-item">
+            <div>
+              <div style="font-weight:700;">Order #${o.order_id}</div>
+              <div style="color:var(--text-muted);font-size:0.85rem;margin-top:4px;">📅 ${date}</div>
+              <div style="color:var(--text-muted);font-size:0.85rem;">💳 ${o.payment_method} — ${o.payment_status}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:700;font-size:1.15rem;color:var(--accent2);">₹${o.total_amount}</div>
+              <span class="status-badge ${statusClass}" style="margin-top:8px;display:inline-block;">${o.status}</span>
+              ${o.status === 'Pending' ? `<br><button class="btn btn-sm btn-success" style="margin-top:8px;" onclick="markDelivered(${o.order_id})">Mark Delivered</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } catch (err) {
+    showToast('❌ Failed to load orders');
+  }
+}
+
+async function markDelivered(orderId) {
+  try {
+    await fetch('/api/orders/' + orderId + '/status', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'Delivered' })
+    });
+    showToast('✅ Order marked as Delivered!');
+    loadOrders();
+  } catch (err) {
+    showToast('❌ Failed to update status');
+  }
+}
+</script>
+
+</body>
+</html>

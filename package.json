@@ -1,0 +1,40 @@
+{
+  "name": "foodhub",
+  "version": "1.0.0",
+  "description": "🍔 FoodHub — A full-stack online food ordering system built with Node.js, Express, and SQLite. Features user auth, restaurant browsing, cart management, order placement, and payment simulation.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "reset-db": "node -e \"require('fs').existsSync('food_order.db') && require('fs').unlinkSync('food_order.db'); console.log('✅ Database reset. Run npm start to re-seed.');\""
+  },
+  "keywords": [
+    "food-ordering",
+    "dbms",
+    "sqlite",
+    "express",
+    "nodejs",
+    "mini-project",
+    "full-stack",
+    "rest-api",
+    "sql"
+  ],
+  "author": "Akash Kumar",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR_USERNAME/foodhub.git"
+  },
+  "homepage": "https://github.com/YOUR_USERNAME/foodhub#readme",
+  "bugs": {
+    "url": "https://github.com/YOUR_USERNAME/foodhub/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "sql.js": "^1.10.3"
+  }
+}
